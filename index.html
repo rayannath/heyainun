@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight 101: JKT to Lombok - Tiket Maaf Khusus Ainun</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for cute icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & Fredoka for cute playful UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/input.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f9ff;
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(197,100%,93%,1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, hsla(35,100%,95%,1) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, hsla(200,100%,90%,1) 0px, transparent 50%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .playful-title {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .cloud-bg {
+            animation: floatClouds 25s linear infinite;
+        }
+        @keyframes floatClouds {
+            0% { transform: translateX(-5%); }
+            50% { transform: translateX(5%); }
+            100% { transform: translateX(-5%); }
+        }
+        .shake-gentle {
+            animation: shake 2.5s ease-in-out infinite;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        /* Custom scrollbar for visual consistency */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between min-h-screen p-4 md:p-8 relative">
+
+    <!-- Clouds Decoration Background -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="cloud-bg opacity-30 absolute top-12 left-10 text-6xl text-white"><i class="fa-solid fa-cloud"></i></div>
+        <div class="cloud-bg opacity-20 absolute top-40 right-20 text-8xl text-white" style="animation-delay: -5s;"><i class="fa-solid fa-cloud"></i></div>
+        <div class="cloud-bg opacity-25 absolute bottom-32 left-24 text-7xl text-white" style="animation-delay: -10s;"><i class="fa-solid fa-cloud"></i></div>
+        <div class="cloud-bg opacity-40 absolute bottom-12 right-12 text-5xl text-white" style="animation-delay: -15s;"><i class="fa-solid fa-cloud"></i></div>
+    </div>
+
+    <!-- Audio Player (Hidden/Control-only using Web Audio) -->
+<!-- Audio Musik Latar: tinggal ganti nama file/URL di src -->
+	<audio id="bg-music" loop preload="auto">
+	    <source src="oneonly.mp3" type="audio/mpeg">
+	</audio>
+    <div class="fixed top-4 right-4 z-50 bg-white/80 backdrop-blur px-3 py-2 rounded-full shadow-md flex items-center gap-2 border border-blue-100">
+        <button onclick="toggleMusic()" class="text-sky-500 hover:text-sky-600 focus:outline-none flex items-center gap-1 text-xs font-semibold">
+            <span id="music-icon"><i class="fa-solid fa-volume-high animate-bounce"></i></span>
+            <span id="music-status">Musik On</span>
+        </button>
+    </div>
+
+    <!-- TOP NAVIGATION & FLIGHT PROGRESS BAR -->
+    <header class="w-full max-w-2xl bg-white/90 backdrop-blur-md rounded-2xl p-4 shadow-sm border border-sky-100/50 z-10 mb-6">
+        <div class="flex justify-between items-center text-xs text-slate-500 font-bold mb-2 uppercase tracking-widest">
+            <div class="flex items-center gap-1.5 text-sky-600">
+                <i class="fa-solid fa-plane-departure"></i> JKT (JAKARTA)
+            </div>
+            <div class="text-slate-400 text-[10px]" id="flight-status-text">Pesawat Sedang Transit...</div>
+            <div class="flex items-center gap-1.5 text-orange-500">
+                LOP (LOMBOK) <i class="fa-solid fa-plane-arrival"></i>
+            </div>
+        </div>
+        <!-- Flight Progress Line -->
+        <div class="relative w-full h-2 bg-slate-100 rounded-full overflow-visible">
+            <div id="flight-progress" class="absolute left-0 top-0 h-full bg-gradient-to-r from-sky-400 to-orange-400 rounded-full transition-all duration-700 ease-out" style="width: 15%"></div>
+            <div id="plane-tracker-icon" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 bg-white text-sky-500 border border-sky-200 shadow-md w-7 h-7 rounded-full flex items-center justify-center text-xs transition-all duration-700 ease-out z-20" style="left: 15%">
+                <i class="fa-solid fa-plane rotate-45"></i>
+            </div>
+        </div>
+        <!-- Steps Indicators -->
+        <div class="flex justify-between mt-2 px-1 text-[10px] font-semibold text-slate-400">
+            <span class="text-sky-500">Boarding</span>
+            <span>Nostalgia</span>
+            <span>Investigasi</span>
+            <span>Melintasi Udara</span>
+            <span>Ujian Sabar</span>
+            <span>Sertifikat</span>
+        </div>
+    </header>
+
+    <!-- MAIN INTERACTIVE CARD -->
+    <main class="w-full max-w-2xl bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden z-10 flex-grow flex flex-col justify-between transition-all duration-500" id="main-card">
+        
+        <!-- STEP 1: WELCOME SCREEN (Boarding Pass) -->
+        <div id="step-1" class="step-container p-6 md:p-8 flex flex-col items-center justify-center text-center space-y-6">
+            <span class="bg-sky-50 text-sky-600 text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider border border-sky-100">
+                💌 Boarding Pass Eksklusif Ainun
+            </span>
+            <div class="shake-gentle my-2">
+                <div class="relative inline-block">
+                    <span class="absolute -top-3 -right-3 text-4xl">✈️</span>
+                    <i class="fa-solid fa-ticket-alt text-7xl text-orange-400 transform -rotate-12"></i>
+                </div>
+            </div>
+            <h1 class="playful-title text-3xl md:text-4xl font-extrabold text-slate-800 leading-snug">
+                Penerbangan Maaf Pintas <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-orange-500">Jakarta ➔ Lombok</span>
+            </h1>
+            <p class="text-slate-600 text-sm md:text-base max-w-md leading-relaxed">
+                Halo <strong class="text-sky-600 font-semibold">Ainun</strong>, si paling sabar ngadepin mahluk tengil dan ter bikin sebel seantero jagat raya. Seseorang dari Jakarta telah mendaratkan pesawat maafnya di browser kamu. Siap lepas landas?
+            </p>
+            <div class="w-full bg-slate-50 rounded-2xl p-4 border border-dashed border-slate-200 text-left text-xs space-y-2 text-slate-500">
+                <div class="flex justify-between"><span>Penumpang:</span> <strong class="text-slate-700">Ainun (Si Paling Sabar 😇)</strong></div>
+                <div class="flex justify-between"><span>Pilot Tengil:</span> <strong class="text-slate-700">Si Penghilang Tanpa Kabar 🛸</strong></div>
+                <div class="flex justify-between"><span>Status Penerbangan:</span> <span class="text-amber-500 font-bold animate-pulse">Menunggu Validasi Maaf</span></div>
+            </div>
+            <button onclick="goToStep(2)" class="w-full bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white font-bold py-4 rounded-2xl shadow-lg shadow-sky-100 hover:shadow-xl transition-all duration-300 transform active:scale-[0.98] flex items-center justify-center gap-2">
+                Scan Tiket & Mulai Cerita <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+
+        <!-- STEP 2: NOSTALGIA ANONYMOUS CHAT TO IG -->
+        <div id="step-2" class="step-container hidden p-6 md:p-8 flex flex-col items-center justify-center text-center space-y-6">
+            <span class="bg-indigo-50 text-indigo-600 text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider border border-indigo-100">
+                💬 Kilas Balik Memori
+            </span>
+            <div class="flex items-center gap-4 justify-center py-2">
+                <div class="bg-sky-500 text-white w-12 h-12 rounded-2xl flex items-center justify-center text-xl shadow-md rotate-[-6deg]">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </div>
+                <div class="text-slate-300 text-2xl"><i class="fa-solid fa-ellipsis"></i></div>
+                <div class="bg-gradient-to-tr from-yellow-500 via-pink-500 to-purple-600 text-white w-12 h-12 rounded-2xl flex items-center justify-center text-xl shadow-md rotate-[6deg]">
+                    <i class="fa-brands fa-instagram"></i>
+                </div>
+            </div>
+            <h2 class="playful-title text-2xl md:text-3xl font-bold text-slate-800">
+                Dari "Anonymous" Sampai Mutual-an
+            </h2>
+            <p class="text-slate-600 text-sm md:text-base max-w-md leading-relaxed">
+                Inget gak sih? Awalnya cuma iseng nyari temen ngobrol di <strong class="text-sky-500">Anonymous Chat Telegram</strong> yang isinya random banget. Eh, tiba-tiba kesasar, kita malah asyik ngobrol terus pindah mutualan ke <strong class="text-pink-500">Instagram</strong>. 
+            </p>
+            <div class="bg-indigo-50/70 border border-indigo-100/50 rounded-2xl p-4 text-left space-y-3 w-full">
+                <div class="flex items-start gap-2.5">
+                    <div class="bg-sky-100 text-sky-600 text-[10px] font-bold px-2 py-1 rounded mt-0.5">TELEGRAM</div>
+                    <div class="text-xs text-slate-600 bg-white p-2.5 rounded-r-xl rounded-bl-xl shadow-sm border border-slate-100">
+                        "Halo, asalkot mana?" <br><span class="text-[9px] text-slate-400 block mt-1">Chat pertama sejuta umat</span>
+                    </div>
+                </div>
+                <div class="flex items-start gap-2.5 justify-end">
+                    <div class="text-xs text-slate-600 bg-white p-2.5 rounded-l-xl rounded-br-xl shadow-sm border border-slate-100 text-right">
+                        "Pasti lu bocah Jakarta yang sok asik ya?" 😜 <br><span class="text-[9px] text-slate-400 block mt-1">Ainun pas mulai sadar gw nyebelin</span>
+                    </div>
+                    <div class="bg-pink-100 text-pink-600 text-[10px] font-bold px-2 py-1 rounded mt-0.5">IG DM</div>
+                </div>
+            </div>
+            <p class="text-xs text-amber-600 font-semibold italic">
+                "Katanya sih kangen sama sifat tengil/nyebelin gw... beneran apa enggak nih? Haha!"
+            </p>
+            <div class="flex gap-3 w-full">
+                <button onclick="goToStep(1)" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3.5 rounded-xl transition-all text-sm">
+                    Kembali
+                </button>
+                <button onclick="goToStep(3)" class="w-2/3 bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white font-bold py-3.5 rounded-xl shadow-md transition-all text-sm flex items-center justify-center gap-1">
+                    Trus Kenapa Ilang? <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- STEP 3: THE DISAPPEARANCE (Mengapa Hilang?) -->
+        <div id="step-3" class="step-container hidden p-6 md:p-8 flex flex-col items-center justify-center text-center space-y-6">
+            <span class="bg-rose-50 text-rose-600 text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider border border-rose-100">
+                🕵️‍♂️ Ruang Investigasi Kasus
+            </span>
+            <div class="text-6xl text-rose-400 my-2 shake-gentle">
+                <i class="fa-solid fa-ghost"></i>
+            </div>
+            <h2 class="playful-title text-2xl md:text-3xl font-bold text-slate-800">
+                Kasus "Ghosting" Terlama Abad Ini
+            </h2>
+            <p class="text-slate-600 text-sm md:text-base max-w-md leading-relaxed">
+                Gw ngaku bersalah sedalam-dalamnya. Gw tiba-tiba ilang dari peradaban kayak ditelan lubang hitam selama beberapa waktu. Lu pasti kesel, dongkol, ato mungkin sempet mikir gw diculik Jokowi? Awokawok
+            </p>
+            <div class="grid grid-cols-2 gap-3 w-full text-left">
+                <div class="bg-slate-50 border border-slate-150 p-3.5 rounded-xl space-y-1">
+                    <span class="text-rose-500 text-lg font-bold">01. Alibi Real Life</span>
+                    <p class="text-[11px] text-slate-500">Kerjaan, kesibukan, dan urusan dunia nyata mendadak numpuk setinggi Gunung Rinjani.</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-150 p-3.5 rounded-xl space-y-1">
+                    <span class="text-sky-500 text-lg font-bold">02. Akun Telegram</span>
+                    <p class="text-[11px] text-slate-500">Karena nomor Telegram gw mati, di recycle sama operator. Nomornya mungkin di pake buat bikin Akun Telegram baru sama pemilik yang baru.</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-150 p-3.5 rounded-xl space-y-1">
+                    <span class="text-orange-500 text-lg font-bold">03. Masa Transisi</span>
+                    <p class="text-[11px] text-slate-500">Kehidupan mau lulus sampai setelah lulus itu berat banget. Gw ngelewatin hari-hari stress dan depresi panjang sampe akhirnya gw mulai nerima diri gw lagi.</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-150 p-3.5 rounded-xl space-y-1">
+                    <span class="text-emerald-500 text-lg font-bold">04. Karma Tengil</span>
+                    <p class="text-[11px] text-slate-500">Dapet pencerahan kalo ke tengilan gw ke lu perlu diistirahatkan dulu biar kangennya maksimal hehe.</p>
+                </div>
+            </div>
+            <p class="text-xs text-rose-500 font-semibold">
+                "Apapun alasannya, ngilang tanpa kabar itu emang nyebelin (tapi gw ngaku salah karena udah tiba-tiba ilang)."
+            </p>
+            <div class="flex gap-3 w-full">
+                <button onclick="goToStep(2)" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3.5 rounded-xl transition-all text-sm">
+                    Mundur
+                </button>
+                <button onclick="goToStep(4)" class="w-2/3 bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white font-bold py-3.5 rounded-xl shadow-md transition-all text-sm flex items-center justify-center gap-1">
+                    Kawal Perjalanan Maaf <i class="fa-solid fa-plane-departure"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- STEP 4: INTERACTIVE FLIGHT JOURNEY (Jakarta to Lombok) -->
+        <div id="step-4" class="step-container hidden p-6 md:p-8 flex flex-col items-center justify-center text-center space-y-5">
+            <span class="bg-orange-50 text-orange-600 text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider border border-orange-100">
+                🗺️ Misi Penyeberangan Udara: JKT ✈️ LOP
+            </span>
+            <h2 class="playful-title text-2xl md:text-3xl font-bold text-slate-800">
+                Menyeberangi 1.000+ Kilometer
+            </h2>
+            <p class="text-slate-600 text-xs md:text-sm max-w-md">
+                Jarak Jakarta ke Lombok itu ga deket, Nun. Kita terpisah pulau, laut, dan perbedaan zona waktu (walau cuma sejengkal WIB-WITA). Ayo bantu nerbangin pesawat maaf ini biar mendarat selamat di Lombok!
+            </p>
+            
+            <!-- Map/Journey Visualization Canvas/Design -->
+            <div class="relative w-full h-44 bg-sky-100/70 border border-sky-200/50 rounded-2xl overflow-hidden p-3 flex flex-col justify-between">
+                <!-- Dynamic backgrounds element -->
+                <div class="absolute inset-0 bg-cover bg-center opacity-10" style="background-image: url('https://placehold.co/600x400/ffffff/000000?text=Map+Pattern');"></div>
+                
+                <div class="flex justify-between items-center z-10 w-full px-2">
+                    <div class="text-left">
+                        <span class="text-[10px] font-bold text-sky-600 block">ORIGIN</span>
+                        <span class="font-extrabold text-slate-800 text-lg">JKT 🏙️</span>
+                        <span class="text-[9px] text-slate-500 block">Jakarta (Sarang Tengil)</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[10px] font-bold text-orange-600 block">DESTINATION</span>
+                        <span class="font-extrabold text-slate-800 text-lg">🏝️ LOP</span>
+                        <span class="text-[9px] text-slate-500 block">Lombok (Tempat Ainun)</span>
+                    </div>
+                </div>
+
+                <!-- Animated Flight Line path inside the map area -->
+                <div class="relative w-full h-12 flex items-center justify-center px-8 z-10">
+                    <div class="w-full h-0.5 border-t-2 border-dashed border-sky-400/60 relative">
+                        <div id="interactive-plane" class="absolute -top-3 left-0 bg-white shadow-md text-sky-500 border border-sky-200 rounded-full w-7 h-7 flex items-center justify-center text-xs transition-all duration-300 transform -rotate-12">
+                            <i class="fa-solid fa-paper-plane text-[10px]"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="z-10 bg-white/80 backdrop-blur rounded-xl py-1.5 px-3 border border-sky-100 flex justify-between items-center text-[11px]">
+                    <span class="text-slate-500">Status Perjalanan Maaf:</span>
+                    <strong id="travel-percentage-label" class="text-sky-600">Bandara Jakarta (0%)</strong>
+                </div>
+            </div>
+
+            <!-- Interactive Controller Buttons for Flight -->
+            <div class="w-full space-y-2">
+                <button onclick="flyPlaneStep()" id="btn-fly" class="w-full bg-gradient-to-r from-orange-400 to-orange-500 hover:from-orange-500 hover:to-orange-600 text-white font-bold py-3.5 rounded-xl shadow-md transition-all text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-gas-pump"></i> Isi Bensin & Terbangin Pesawat!
+                </button>
+                <p class="text-[10px] text-slate-400 italic">Klik tombol di atas berulang kali sampai indikator mendarat di Lombok!</p>
+            </div>
+
+            <div class="flex gap-3 w-full">
+                <button onclick="goToStep(3)" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 rounded-xl transition-all text-xs">
+                    Balik Cari Alasan
+                </button>
+                <button id="btn-next-step-4" disabled onclick="goToStep(5)" class="w-2/3 bg-slate-200 text-slate-400 font-bold py-3 rounded-xl transition-all text-xs flex items-center justify-center gap-1 cursor-not-allowed">
+                    Mendarat & Temui Ainun <i class="fa-solid fa-plane-arrival"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- STEP 5: THE ANGER COOL-DOWN TEST (Ujian Kesabaran) -->
+        <div id="step-5" class="step-container hidden p-6 md:p-8 flex flex-col items-center justify-center text-center space-y-5">
+            <span class="bg-amber-50 text-amber-600 text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider border border-amber-100">
+                ⚖️ Sidang Kemarahan Ainun
+            </span>
+            <h2 class="playful-title text-2xl md:text-3xl font-bold text-slate-800">
+                Uji Coba Tingkat Emosi
+            </h2>
+            <p class="text-slate-600 text-xs md:text-sm max-w-sm">
+                Sebelum tanda tangan draf pengampunan maaf, tolong atur dulu tingkat kesel lu hari ini. Coba jujur, seberapa kesel lu sama gw yang agak tengil ini? hehe
+            </p>
+
+            <!-- Interactive Anger Level Meter -->
+            <div class="w-full bg-slate-50 border border-slate-150 rounded-2xl p-4 space-y-4">
+                <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Meteran Ngambek Ainun:</span>
+                    <span id="anger-emoji" class="text-3xl">🌋 Super Ngamuk!</span>
+                </div>
+                
+                <!-- Range Slider -->
+                <input type="range" id="anger-slider" min="0" max="100" value="95" class="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-orange-500" oninput="updateAngerMeter(this.value)">
+                
+                <div class="flex justify-between text-[10px] text-slate-400 font-bold">
+                    <span>😇 Adem Ayem</span>
+                    <span>😐 Agak Kesel</span>
+                    <span>🌋 Pengen Nampol</span>
+                </div>
+
+                <!-- Virtual bribes to cool down the slider -->
+                <div class="bg-white rounded-xl p-3 border border-slate-100 space-y-2">
+                    <span class="text-[11px] font-bold text-slate-500 block">Sogokan Virtual Penurun Emosi:</span>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="bribeAnger('seblak')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-100 py-2 rounded-lg text-xs font-bold transition flex flex-col items-center justify-center">
+                            <span>🍜</span> Mie Gacoan
+                        </button>
+                        <button onclick="bribeAnger('boba')" class="bg-amber-50 hover:bg-amber-100 text-amber-600 border border-amber-100 py-2 rounded-lg text-xs font-bold transition flex flex-col items-center justify-center">
+                            <span>🧋</span> Boba
+                        </button>
+                        <button onclick="bribeAnger('pukpuk')" class="bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-100 py-2 rounded-lg text-xs font-bold transition flex flex-col items-center justify-center">
+                            <span>🙌</span> Elus Kepala
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Teasing Buttons Block -->
+            <div class="w-full flex flex-col items-center gap-3 relative min-h-[90px] pt-2" id="decision-block">
+                <p class="text-xs text-slate-500 font-bold">Apakah Ainun dengan lapang dada mau memaafkan?</p>
+                <div class="flex gap-4 justify-center items-center w-full relative">
+                    <!-- Forgive Button (YES) -->
+                    <button onclick="proceedToCertificate()" class="bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white font-extrabold px-8 py-3.5 rounded-2xl shadow-lg shadow-emerald-100 hover:shadow-xl transition-all duration-300 transform active:scale-95 text-sm z-10">
+                        Iya, Dimaafin Kook! 💕
+                    </button>
+                    <!-- RUNAWAY Button (NO) -->
+                    <button id="btn-runaway" class="bg-rose-100 hover:bg-rose-200 text-rose-600 font-bold px-6 py-3.5 rounded-2xl text-xs transition-all duration-200 absolute" style="left: calc(50% + 50px);">
+                        Gak! Males Banget 😜
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex gap-3 w-full">
+                <button onclick="goToStep(4)" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-500 font-semibold py-3 rounded-xl transition-all text-xs">
+                    Kembali Terbang ke Atas Awan
+                </button>
+            </div>
+        </div>
+
+        <!-- STEP 6: CERTIFICATE GENERATION & SIGNATURE -->
+        <div id="step-6" class="step-container hidden p-6 md:p-8 flex flex-col items-center justify-center text-center space-y-6">
+            <span class="bg-emerald-50 text-emerald-600 text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider border border-emerald-100">
+                🎓 Ruang Penandatanganan Resmi
+            </span>
+            <h2 class="playful-title text-2xl md:text-3xl font-bold text-slate-800">
+                Sertifikat Pengampunan Dosa
+            </h2>
+            <p class="text-slate-600 text-xs md:text-sm max-w-sm">
+                Satu langkah terakhir, Nun! Bubuhkan tanda tangan digital kamu di bawah ini sebagai stempel resmi bahwa gw bebas dari status "Tersangka Ghosting".
+            </p>
+
+            <!-- Signature Pad Box -->
+            <div class="w-full bg-white border-2 border-dashed border-sky-200 rounded-2xl p-4 space-y-3 shadow-inner">
+                <div class="flex justify-between items-center text-xs text-slate-400 font-semibold">
+                    <span>📝 Tanda Tangan di Sini (Gunakan Jari/Kursor):</span>
+                    <button onclick="clearSignature()" class="text-rose-500 hover:text-rose-600 flex items-center gap-1 font-bold">
+                        <i class="fa-solid fa-eraser"></i> Bersihkan
+                    </button>
+                </div>
+                
+                <!-- Drawing Canvas -->
+                <canvas id="signature-pad" class="w-full h-32 bg-slate-50 rounded-xl border border-slate-100 cursor-crosshair touch-none" width="500" height="150"></canvas>
+                
+                <!-- Display Official Name Input -->
+                <div class="text-left space-y-1">
+                    <label class="text-[10px] font-bold text-slate-500 uppercase">Tulis Nama Resmi Kamu:</label>
+                    <input type="text" id="signer-name" placeholder="Contoh: Ainun Cantik Hebat Sabar" value="Ainun" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-sky-400">
+                </div>
+            </div>
+
+            <!-- Compile Certificate Action -->
+            <button onclick="generateCertificateAndShow()" class="w-full bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white font-extrabold py-4 rounded-xl shadow-lg transition-all duration-300 transform active:scale-95 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-award"></i> Terbitkan Sertifikat Maaf!
+            </button>
+
+            <button onclick="goToStep(5)" class="text-xs text-slate-400 font-semibold hover:underline">
+                Batal, mau tengil dikit lagi di halaman sebelumnya
+            </button>
+        </div>
+
+        <!-- STEP 7: FINAL CERTIFICATE PREVIEW & DOWNLOAD -->
+        <div id="step-7" class="step-container hidden p-6 md:p-8 flex flex-col items-center justify-center text-center space-y-6">
+            <span class="bg-sky-50 text-sky-600 text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider border border-sky-100">
+                🏆 Misi Sukses! Sertifikat Dirilis
+            </span>
+            <h2 class="playful-title text-2xl md:text-3xl font-bold text-slate-800">
+                Sertifikat Resmi Ainun
+            </h2>
+            <p class="text-slate-600 text-xs md:text-sm max-w-sm">
+                Ini dia! Bukti otentik pengampunan maaf yang dicap langsung dari hati Ainun. Unduh sekarang juga dan kirim kembali ke DM Instagram gw ya!
+            </p>
+
+            <!-- Real-time Certificate Canvas Preview (High Definition Render) -->
+            <div class="w-full border border-slate-200 rounded-2xl overflow-hidden shadow-lg bg-white relative">
+                <!-- Hidden HD canvas used for drawing the download file, but we can display the preview directly inside the browser using an image element or CSS rendered element -->
+                <canvas id="hd-certificate-canvas" class="hidden" width="1000" height="700"></canvas>
+                <!-- Live preview image -->
+                <img id="certificate-preview-img" src="" alt="Pratinjau Sertifikat" class="w-full h-auto object-contain bg-slate-100">
+            </div>
+
+            <!-- Download and Instructions Panel -->
+            <div class="w-full bg-orange-50 border border-orange-100 rounded-2xl p-4 text-left space-y-2">
+                <h4 class="text-xs font-bold text-orange-700 uppercase tracking-wider flex items-center gap-1">
+                    <i class="fa-solid fa-circle-info"></i> Petunjuk Pengampunan:
+                </h4>
+                <ol class="text-[11px] text-orange-800 list-decimal pl-4 space-y-1 font-medium">
+                    <li>Tekan tombol <strong>"Unduh Sertifikat (PNG)"</strong> di bawah ini.</li>
+                    <li>Kirimkan file gambar tersebut ke DM Instagram gw.</li>
+                    <li>Sertifikat ini sah menjadi syarat bahwa gw boleh tengil/nyebelin lagi ke lu di masa depan tanpa kena denda sosial.</li>
+                </ol>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="w-full space-y-3">
+                <a id="btn-download-cert" href="#" download="Sertifikat_Maaf_Ainun.png" class="w-full bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white font-extrabold py-4 rounded-xl shadow-md transition-all text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-download"></i> Unduh Sertifikat (PNG)
+                </a>
+                <button onclick="resetGame()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold py-3 rounded-xl transition-all text-xs">
+                    Mulai Ulang Penerbangan Maaf
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="w-full max-w-2xl text-center mt-6 text-slate-400 text-xs space-y-1 z-10">
+        <p>Dibuat dengan sepenuh hati & rasa bersalah dari Jakarta untuk Ainun ✈️🏖️</p>
+        <p class="text-[10px] text-slate-300">© 2026 Flight 101 - JKT to LOP All Rights Reserved.</p>
+    </footer>
+
+    <!-- STYLING INLINE SCRIPT FOR GAME LOGIC & AUDIO -->
+    <script>
+        // STEP NAVIGATION LOGIC
+        let currentStep = 1;
+        const totalSteps = 6; // excluding final 7 which is confirmation
+        
+        function goToStep(stepNum) {
+            // Sound feedback for transition
+            playTone(400 + (stepNum * 50), 0.15, 'triangle');
+
+            // Hide all step screens
+            document.querySelectorAll('.step-container').forEach(el => {
+                el.classList.add('hidden');
+            });
+            
+            // Show requested screen
+            const targetStep = document.getElementById(`step-${stepNum}`);
+            if (targetStep) {
+                targetStep.classList.remove('hidden');
+            }
+            
+            currentStep = stepNum;
+            updateProgressBar(stepNum);
+            
+            // Reset Runaway button if returning to step 5
+            if (stepNum === 5) {
+                resetRunawayButton();
+            }
+
+            // Scroll to card top smoothly
+            document.getElementById('main-card').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateProgressBar(step) {
+            const flightProgress = document.getElementById('flight-progress');
+            const planeTrackerIcon = document.getElementById('plane-tracker-icon');
+            const flightStatusText = document.getElementById('flight-status-text');
+            
+            let percent = 15;
+            let status = "Menunggu Boarding...";
+            
+            switch(step) {
+                case 1:
+                    percent = 15;
+                    status = "Boarding Jakarta (JKT)...";
+                    break;
+                case 2:
+                    percent = 30;
+                    status = "Melihat Memori Telegram/IG...";
+                    break;
+                case 3:
+                    percent = 45;
+                    status = "Menimbang Berkas Alasan...";
+                    break;
+                case 4:
+                    percent = 65;
+                    status = "Terbang Melintasi Laut Jawa...";
+                    break;
+                case 5:
+                    percent = 82;
+                    status = "Persiapan Landing Lombok (LOP)...";
+                    break;
+                case 6:
+                case 7:
+                    percent = 100;
+                    status = "Pesawat Mendarat Selamat di Lombok!";
+                    break;
+            }
+            
+            flightProgress.style.width = `${percent}%`;
+            planeTrackerIcon.style.left = `${percent}%`;
+            flightStatusText.innerText = status;
+        }
+
+        // SOUND EFFECTS USING WEB AUDIO API (NO EXTERNAL AUDIO FILES NEEDED)
+	let audioCtx = null;
+	let isMusicOn = true;
+	const bgMusic = document.getElementById('bg-music');
+
+	// Atur volume musik latar (0.0 sampai 1.0)
+	if (bgMusic) {
+	    bgMusic.volume = 0.25;
+	}
+
+	function initAudio() {
+	    if (!audioCtx) {
+		audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+	    }
+	}
+
+	function playTone(freq, duration, type = 'sine') {
+	    try {
+		initAudio();
+		if (!isMusicOn || !audioCtx) return;
+
+		const osc = audioCtx.createOscillator();
+		const gain = audioCtx.createGain();
+
+		osc.type = type;
+		osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+		gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+		gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+
+		osc.connect(gain);
+		gain.connect(audioCtx.destination);
+
+		osc.start();
+		osc.stop(audioCtx.currentTime + duration);
+	    } catch (e) {
+		console.log("Audio play blocked/failed:", e);
+	    }
+	}
+
+	function startBgMusic() {
+	    if (!isMusicOn || !bgMusic) return;
+	    bgMusic.play().catch(() => {
+		// Browser biasanya baru mengizinkan autoplay setelah ada klik pertama user
+	    });
+	}
+
+	function stopBgMusic() {
+	    if (!bgMusic) return;
+	    bgMusic.pause();
+	}
+
+	function toggleMusic() {
+	    isMusicOn = !isMusicOn;
+	    const icon = document.getElementById('music-icon');
+	    const status = document.getElementById('music-status');
+
+	    if (isMusicOn) {
+		icon.innerHTML = `<i class="fa-solid fa-volume-high animate-bounce"></i>`;
+		status.innerText = "Musik On";
+		initAudio();
+		startBgMusic();
+		playTone(523.25, 0.25, 'sine');
+	    } else {
+		icon.innerHTML = `<i class="fa-solid fa-volume-xmark"></i>`;
+		status.innerText = "Musik Off";
+		stopBgMusic();
+	    }
+	}
+
+	// Mulai musik saat interaksi pertama user di halaman
+	window.addEventListener('click', () => {
+	    initAudio();
+	    if (isMusicOn) {
+		startBgMusic();
+	    }
+	}, { once: true });
+
+
+        // STEP 4: INTERACTIVE MAP FLIGHT GAME LOGIC
+        let flightProgressValue = 0;
+        function flyPlaneStep() {
+            if (flightProgressValue < 100) {
+                flightProgressValue += 20; // 5 clicks total to reach destination
+                if (flightProgressValue > 100) flightProgressValue = 100;
+                
+                // Update plane graphic position
+                const interactivePlane = document.getElementById('interactive-plane');
+                const progressLabel = document.getElementById('travel-percentage-label');
+                
+                interactivePlane.style.left = `calc(${flightProgressValue}% - 14px)`;
+                
+                // Play fly tone (pitch rises with flight completion)
+                playTone(300 + (flightProgressValue * 3), 0.25, 'sawtooth');
+                
+                if (flightProgressValue === 100) {
+                    progressLabel.innerHTML = `<span class="text-emerald-600 font-bold">Mendarat di Lombok! Bandara Selaparang 🏝️✈️</span>`;
+                    
+                    // Enable next step button
+                    const btnNext = document.getElementById('btn-next-step-4');
+                    btnNext.disabled = false;
+                    btnNext.className = "w-2/3 bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white font-extrabold py-3 rounded-xl shadow-md transition-all text-xs flex items-center justify-center gap-1 cursor-pointer";
+                    
+                    // Disable fly button
+                    const btnFly = document.getElementById('btn-fly');
+                    btnFly.disabled = true;
+                    btnFly.innerHTML = `<i class="fa-solid fa-check-circle"></i> Pesawat Mendarat Selamat!`;
+                    btnFly.className = "w-full bg-emerald-100 text-emerald-600 font-bold py-3.5 rounded-xl cursor-not-allowed text-sm flex items-center justify-center gap-2";
+                    
+                    // Sweet explosion
+                    triggerHeartConfetti();
+                } else {
+                    progressLabel.innerText = `Terbang melintasi Udara (${flightProgressValue}%)`;
+                }
+            }
+        }
+
+
+        // STEP 5: THE ANGER SLIDER & RUNAWAY BUTTON
+        function updateAngerMeter(value) {
+            const angerEmoji = document.getElementById('anger-emoji');
+            
+            // Generate click sound when sliding
+            playTone(100 + (value * 2), 0.05, 'sine');
+            
+            if (value >= 85) {
+                angerEmoji.innerText = "🌋 Super Ngamuk!";
+            } else if (value >= 60) {
+                angerEmoji.innerText = "😡 Kesel Banget";
+            } else if (value >= 35) {
+                angerEmoji.innerText = "😐 Masih Cemberut";
+            } else if (value >= 15) {
+                angerEmoji.innerText = "😌 Agak Adem";
+            } else {
+                angerEmoji.innerText = "😇 Maafin Deh";
+            }
+        }
+
+        function bribeAnger(type) {
+            const slider = document.getElementById('anger-slider');
+            let currentVal = parseInt(slider.value);
+            
+            if (type === 'seblak') {
+                currentVal -= 30;
+                playTone(600, 0.15, 'triangle');
+            } else if (type === 'boba') {
+                currentVal -= 20;
+                playTone(550, 0.15, 'triangle');
+            } else if (type === 'pukpuk') {
+                currentVal -= 40;
+                playTone(700, 0.2, 'sine');
+            }
+            
+            if (currentVal < 0) currentVal = 0;
+            slider.value = currentVal;
+            updateAngerMeter(currentVal);
+            
+            // Fire brief confetti if bribery achieves forgiveness
+            if (currentVal === 0) {
+                triggerBribedConfetti();
+            }
+        }
+
+        // Runaway Button Logic ("Gak! Males Banget")
+        const runawayBtn = document.getElementById('btn-runaway');
+        const decisionBlock = document.getElementById('decision-block');
+
+        // Mouse hover / desktop move trigger
+        runawayBtn.addEventListener('mouseover', function() {
+            escapeButton();
+        });
+
+        // Touch start / mobile tap escape trigger
+        runawayBtn.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            escapeButton();
+        });
+
+        function escapeButton() {
+            // Teasing click sound
+            playTone(150, 0.1, 'sawtooth');
+            
+            const blockWidth = decisionBlock.clientWidth;
+            const blockHeight = decisionBlock.clientHeight;
+            
+            // Randomly translate buttons inside the bounds of the card segment
+            const randomX = Math.floor(Math.random() * (blockWidth - 140)) - (blockWidth / 2 - 70);
+            const randomY = Math.floor(Math.random() * (blockHeight - 60)) - 20;
+            
+            runawayBtn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+            
+            // Playfully change text of button
+            const runawayTexts = [
+                "Kejar terus! 🏃‍♀️",
+                "Masa ga dimaafin? 🥺",
+                "Eits salah pencet! 😜",
+                "Beliin telur gulung dulu! 🥟",
+                "Coba klik lagi 🤫",
+                "Ga kenaaa 😋"
+            ];
+            runawayBtn.innerText = runawayTexts[Math.floor(Math.random() * runawayTexts.length)];
+        }
+
+        function resetRunawayButton() {
+            runawayBtn.style.transform = `none`;
+            runawayBtn.style.position = `absolute`;
+            runawayBtn.style.left = `calc(50% + 50px)`;
+            runawayBtn.innerText = "Gak! Males Banget 😜";
+        }
+
+        function proceedToCertificate() {
+            const sliderVal = document.getElementById('anger-slider').value;
+            if (sliderVal > 25) {
+                // Show cute teasing dialogue
+                alert("Eitss, tingkat kesel diredakan dulu dong! Coba suap gw pake Mie Gacian atau Boba di atas biar hatinya adem beneran! 😇");
+                playTone(120, 0.4, 'sawtooth');
+            } else {
+                goToStep(6);
+            }
+        }
+
+
+        // STEP 6: SIGNATURE PAD CANVAS
+        const sigCanvas = document.getElementById('signature-pad');
+        const sigCtx = sigCanvas.getContext('2d');
+        let isDrawing = false;
+
+        // Signature Canvas setup styles
+        sigCtx.strokeStyle = "#0284c7"; // Sky blue beautiful dark ink
+        sigCtx.lineWidth = 3;
+        sigCtx.lineCap = "round";
+        sigCtx.lineJoin = "round";
+
+        // Get touch/mouse coordinates relative to canvas
+        function getCoordinates(e) {
+            const rect = sigCanvas.getBoundingClientRect();
+            // Scaling coordinates dynamically because canvas might be scaled by CSS
+            const scaleX = sigCanvas.width / rect.width;
+            const scaleY = sigCanvas.height / rect.height;
+            
+            if (e.touches && e.touches.length > 0) {
+                return {
+                    x: (e.touches[0].clientX - rect.left) * scaleX,
+                    y: (e.touches[0].clientY - rect.top) * scaleY
+                };
+            } else {
+                return {
+                    x: (e.clientX - rect.left) * scaleX,
+                    y: (e.clientY - rect.top) * scaleY
+                };
+            }
+        }
+
+        // Draw helper functions
+        function startDrawing(e) {
+            isDrawing = true;
+            const coords = getCoordinates(e);
+            sigCtx.beginPath();
+            sigCtx.moveTo(coords.x, coords.y);
+            playTone(800, 0.02, 'sine');
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            e.preventDefault(); // Stop mobile scrolling while drawing
+            const coords = getCoordinates(e);
+            sigCtx.lineTo(coords.x, coords.y);
+            sigCtx.stroke();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        // Attach listeners
+        sigCanvas.addEventListener('mousedown', startDrawing);
+        sigCanvas.addEventListener('mousemove', draw);
+        window.addEventListener('mouseup', stopDrawing);
+
+        sigCanvas.addEventListener('touchstart', startDrawing, { passive: false });
+        sigCanvas.addEventListener('touchmove', draw, { passive: false });
+        window.addEventListener('touchend', stopDrawing);
+
+        function clearSignature() {
+            sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+            playTone(200, 0.2, 'sine');
+        }
+
+
+        // STEP 7: CERTIFICATE GENERATION ON CANVAS & EXPORT
+        function generateCertificateAndShow() {
+            const signerName = document.getElementById('signer-name').value || 'Ainun';
+            const hdCanvas = document.getElementById('hd-certificate-canvas');
+            const ctx = hdCanvas.getContext('2d');
+            
+            // Clear prior drawings
+            ctx.clearRect(0, 0, hdCanvas.width, hdCanvas.height);
+            
+            // 1. Draw elegant background (Ivory/White with beautiful borders)
+            ctx.fillStyle = "#fafaf9"; // Stone background color
+            ctx.fillRect(0, 0, hdCanvas.width, hdCanvas.height);
+            
+            // Elegant Outer Border
+            ctx.strokeStyle = "#38bdf8"; // Sky 400
+            ctx.lineWidth = 14;
+            ctx.strokeRect(15, 15, hdCanvas.width - 30, hdCanvas.height - 30);
+            
+            // Double line inner border
+            ctx.strokeStyle = "#fb923c"; // Orange 400
+            ctx.lineWidth = 4;
+            ctx.strokeRect(35, 35, hdCanvas.width - 70, hdCanvas.height - 70);
+
+            // 2. Add Decorative Top Corner Clouds programmatically
+            ctx.fillStyle = "#e0f2fe"; // Light sky clouds
+            drawCloud(ctx, 100, 100, 40);
+            drawCloud(ctx, 900, 120, 35);
+            drawCloud(ctx, 180, 580, 45); // Bottom cloud decorative
+
+            // Draw a tiny plane flying across the top
+            ctx.fillStyle = "#38bdf8";
+            ctx.font = "28px Arial";
+            ctx.fillText("✈️", 150, 160);
+
+            // 3. Document Titles
+            ctx.fillStyle = "#1e293b"; // Slate 800
+            ctx.textAlign = "center";
+            
+            ctx.font = "bold 26px Fredoka, Arial, sans-serif";
+            ctx.fillText("PASPOR RESMI PENYEBERANGAN MAAF", hdCanvas.width / 2, 95);
+            
+            ctx.font = "bold 44px Fredoka, Georgia, serif";
+            ctx.fillStyle = "#0284c7"; // Sky 600
+            ctx.fillText("SERTIFIKAT BEBAS DOSA GHOSTING", hdCanvas.width / 2, 160);
+
+            // Divider Line
+            ctx.beginPath();
+            ctx.moveTo(300, 185);
+            ctx.lineTo(700, 185);
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // 4. Main Body Text
+            ctx.fillStyle = "#475569"; // Slate 600
+            ctx.font = "18px Arial, sans-serif";
+            ctx.fillText("Dengan diterbitkannya piagam ini, secara resmi dinyatakan bahwa:", hdCanvas.width / 2, 230);
+            
+            // Target Offender Name
+            ctx.fillStyle = "#e11d48"; // Rose 600
+            ctx.font = "bold 24px Arial, sans-serif";
+            ctx.fillText("PILOT TENGIL (RAYAN GANTENG😎)", hdCanvas.width / 2, 275);
+            
+            // Forgiveness statement
+            ctx.fillStyle = "#475569";
+            ctx.font = "italic 18px Arial, sans-serif";
+            ctx.fillText("Telah dimaafkan sepenuhnya atas tindakannya yang menghilang tanpa kabar", hdCanvas.width / 2, 320);
+            ctx.fillText("untuk waktu yang sangat lama dari peradaban dunia.", hdCanvas.width / 2, 345);
+
+            ctx.fillStyle = "#1e293b";
+            ctx.font = "18px Arial, sans-serif";
+            ctx.fillText("Diberikan dengan keikhlasan hati serta toleransi humor yang tinggi oleh:", hdCanvas.width / 2, 400);
+
+            // Signer Name Display
+            ctx.fillStyle = "#f97316"; // Orange 500
+            ctx.font = "bold 32px Fredoka, Arial, sans-serif";
+            ctx.fillText(signerName, hdCanvas.width / 2, 455);
+            
+            ctx.fillStyle = "#64748b";
+            ctx.font = "14px Arial, sans-serif";
+            ctx.fillText("Pihak Pertama (Mataram, Nusa Tenggara Barat)", hdCanvas.width / 2, 485);
+
+            // 5. Draw Signatures Bottom Side
+            // Draw Pilot's funny tiny signature on left
+            ctx.textAlign = "left";
+            ctx.fillStyle = "#94a3b8";
+            ctx.font = "13px Arial, sans-serif";
+            ctx.fillText("Pihak Kedua (Jakarta)", 150, 530);
+            
+            ctx.strokeStyle = "#94a3b8";
+            ctx.beginPath();
+            ctx.moveTo(140, 595);
+            ctx.lineTo(280, 595);
+            ctx.stroke();
+            
+            ctx.font = "italic 16px Courier New";
+            ctx.fillStyle = "#475569";
+            ctx.fillText("Rayan Ganteng", 145, 575);
+
+            // Draw Ainun's Dynamic Captured Signature on right
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#94a3b8";
+            ctx.font = "13px Arial, sans-serif";
+            ctx.fillText("Tanda Tangan Ainun (Mataram)", 850, 530);
+            
+            ctx.strokeStyle = "#94a3b8";
+            ctx.beginPath();
+            ctx.moveTo(710, 595);
+            ctx.lineTo(850, 595);
+            ctx.stroke();
+
+            // Draw the temporary drawn signature onto the high-def canvas
+            // Calculate scale between preview canvas and export HD canvas
+            const scaleX = hdCanvas.width / sigCanvas.width; // 1000 / 500 = 2
+            const scaleY = hdCanvas.height / sigCanvas.height; // too complex, just render signature centered above the line
+            
+            // Draw the signature image directly to HD canvas
+            // Target box for signature: x=700, y=520, w=160, h=70
+            ctx.drawImage(sigCanvas, 690, 525, 170, 65);
+
+            // Add official wax-style seal sticker
+            drawBadgeStamp(ctx, 480, 570);
+
+            // 6. Convert canvas output to dynamic image so she can tap-hold to download easily on mobile devices too
+            const previewImg = document.getElementById('certificate-preview-img');
+            const dataUrl = hdCanvas.toDataURL('image/png');
+            previewImg.src = dataUrl;
+            
+            // Set download anchor href
+            const downloadBtn = document.getElementById('btn-download-cert');
+            downloadBtn.href = dataUrl;
+
+            // Go to final preview step
+            goToStep(7);
+            triggerVictoryConfetti();
+        }
+
+        // Helper Canvas Drawings
+        function drawCloud(ctx, cx, cy, r) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.arc(cx + r * 0.7, cy - r * 0.2, r * 0.8, 0, Math.PI * 2);
+            ctx.arc(cx - r * 0.7, cy - r * 0.2, r * 0.6, 0, Math.PI * 2);
+            ctx.arc(cx + r * 1.3, cy + r * 0.1, r * 0.5, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function drawBadgeStamp(ctx, x, y) {
+            // Shiny Orange Wax Seal Style
+            ctx.fillStyle = "#fed7aa";
+            ctx.beginPath();
+            ctx.arc(x + 20, y + 20, 36, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#ffedd5";
+            ctx.beginPath();
+            ctx.arc(x + 20, y + 20, 28, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#ea580c";
+            ctx.font = "10px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText("RECONCILED", x + 20, y + 18);
+            ctx.fillText("🤝", x + 20, y + 32);
+        }
+
+
+        // CONFETTI ANIMATIONS
+        function triggerHeartConfetti() {
+            const duration = 2 * 1000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 2,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#38bdf8', '#f472b6']
+                });
+                confetti({
+                    particleCount: 2,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#38bdf8', '#fb923c']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        function triggerBribedConfetti() {
+            confetti({
+                particleCount: 80,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#10b981', '#fb923c', '#0284c7']
+            });
+            playTone(880, 0.4, 'sine');
+        }
+
+        function triggerVictoryConfetti() {
+            confetti({
+                particleCount: 150,
+                spread: 100,
+                origin: { y: 0.5 }
+            });
+            playTone(1000, 0.5, 'sine');
+        }
+
+        function resetGame() {
+            flightProgressValue = 0;
+            const btnNext = document.getElementById('btn-next-step-4');
+            btnNext.disabled = true;
+            btnNext.className = "w-2/3 bg-slate-200 text-slate-400 font-bold py-3 rounded-xl transition-all text-xs flex items-center justify-center gap-1 cursor-not-allowed";
+            
+            const btnFly = document.getElementById('btn-fly');
+            btnFly.disabled = false;
+            btnFly.innerHTML = `<i class="fa-solid fa-gas-pump"></i> Isi Bensin & Terbangin Pesawat!`;
+            btnFly.className = "w-full bg-gradient-to-r from-orange-400 to-orange-500 hover:from-orange-500 hover:to-orange-600 text-white font-bold py-3.5 rounded-xl shadow-md transition-all text-sm flex items-center justify-center gap-2";
+            
+            const interactivePlane = document.getElementById('interactive-plane');
+            interactivePlane.style.left = `0px`;
+            
+            document.getElementById('travel-percentage-label').innerText = "Bandara Jakarta (0%)";
+            document.getElementById('anger-slider').value = 95;
+            updateAngerMeter(95);
+            clearSignature();
+            goToStep(1);
+        }
+    </script>
+</body>
+</html>
